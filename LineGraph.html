@@ -1,0 +1,121 @@
+
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>Interactive Line Graph V3</title>
+<style>
+body{font-family:Arial;margin:20px;background:#f4f6f8}
+table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px}input{width:55px}
+svg{border:1px solid #666;background:white}
+.major{stroke:#cfcfcf}.minor{stroke:#ececec}.axis{stroke:#000;stroke-width:2}
+.graph{stroke:#1976d2;stroke-width:3;fill:none}.pt{fill:#1976d2}
+.guide{stroke:#d32f2f;stroke-width:2;stroke-dasharray:6 5}
+</style></head><body>
+<h2>P4 Interactive Line Graph (Interpolation)</h2>
+<table id="tbl">
+<tr><th>Time</th><th>Temp</th></tr>
+<tr><td><input value="0"></td><td><input value="20"></td></tr>
+<tr><td><input value="2"></td><td><input value="30"></td></tr>
+<tr><td><input value="4"></td><td><input value="45"></td></tr>
+<tr><td><input value="6"></td><td><input value="60"></td></tr>
+<tr><td><input value="8"></td><td><input value="70"></td></tr>
+<tr><td><input value="10"></td><td><input value="82"></td></tr>
+</table><br>
+<button onclick="draw()">Draw Graph</button>
+<label><input type="checkbox" id="snap"> Snap to data points only</label>
+<p id="out">Click anywhere on the graph or x-axis.</p>
+<svg id="svg" width="900" height="560"></svg>
+<script>
+const svg=document.getElementById("svg");
+const L=80,R=820,T=40,B=470;
+let pts=[],maxX,maxY;
+function E(n){return document.createElementNS("http://www.w3.org/2000/svg",n);}
+function X(v){return L+v/maxX*(R-L)}
+function Y(v){return B-v/maxY*(B-T)}
+function invX(px){return (px-L)/(R-L)*maxX}
+function draw(){
+ svg.innerHTML="";
+ pts=[...document.querySelectorAll("#tbl tr")].slice(1).map(r=>({x:+r.cells[0].firstChild.value,y:+r.cells[1].firstChild.value}));
+ maxX=Math.max(...pts.map(p=>p.x));
+ maxY=Math.ceil(Math.max(...pts.map(p=>p.y))/10)*10;
+
+ for(let y=0;y<=maxY;y+=5){
+   let ln=E("line");
+   ln.setAttribute("x1",L);ln.setAttribute("x2",R);
+   ln.setAttribute("y1",Y(y));ln.setAttribute("y2",Y(y));
+   ln.setAttribute("class",y%10==0?"major":"minor");
+   svg.appendChild(ln);
+   if(y%10==0){
+     let t=E("text");t.setAttribute("x",45);t.setAttribute("y",Y(y)+5);t.textContent=y;svg.appendChild(t);
+   }
+ }
+ for(let x=0;x<=maxX;x+=1){
+   let ln=E("line");
+   ln.setAttribute("x1",X(x));ln.setAttribute("x2",X(x));
+   ln.setAttribute("y1",T);ln.setAttribute("y2",B);
+   ln.setAttribute("class",x%2==0?"major":"minor");
+   svg.appendChild(ln);
+   if(x%2==0){
+      let t=E("text");t.setAttribute("x",X(x)-5);t.setAttribute("y",490);t.textContent=x;svg.appendChild(t);
+   }
+ }
+ let a=E("line");a.setAttribute("x1",L);a.setAttribute("y1",B);a.setAttribute("x2",R);a.setAttribute("y2",B);a.setAttribute("class","axis");svg.appendChild(a);
+ a=E("line");a.setAttribute("x1",L);a.setAttribute("y1",T);a.setAttribute("x2",L);a.setAttribute("y2",B);a.setAttribute("class","axis");svg.appendChild(a);
+ let d="";
+ pts.forEach((p,i)=>d+=(i?"L":"M")+X(p.x)+" "+Y(p.y)+" ");
+ let path=E("path");path.setAttribute("d",d);path.setAttribute("class","graph");svg.appendChild(path);
+ pts.forEach(p=>{let c=E("circle");c.setAttribute("cx",X(p.x));c.setAttribute("cy",Y(p.y));c.setAttribute("r",5);c.setAttribute("class","pt");svg.appendChild(c);});
+ let overlay=E("rect");
+ overlay.setAttribute("x",L);overlay.setAttribute("y",T);
+ overlay.setAttribute("width",R-L);overlay.setAttribute("height",B-T+30);
+ overlay.setAttribute("fill","transparent");
+ overlay.style.cursor="crosshair";
+ overlay.onmousemove=e=>update(e);
+ overlay.onclick=e=>animate(e);
+ svg.appendChild(overlay);
+}
+function interp(x){
+ if(document.getElementById("snap").checked){
+   let nearest=pts.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);
+   return {x:nearest.x,y:nearest.y,est:false};
+ }
+ if(x<=pts[0].x)return {x:pts[0].x,y:pts[0].y,est:false};
+ if(x>=pts.at(-1).x)return {x:pts.at(-1).x,y:pts.at(-1).y,est:false};
+ for(let i=0;i<pts.length-1;i++){
+   let p1=pts[i],p2=pts[i+1];
+   if(x>=p1.x&&x<=p2.x){
+      let t=(x-p1.x)/(p2.x-p1.x);
+      return {x:x,y:p1.y+t*(p2.y-p1.y),est:true};
+   }
+ }
+}
+function clearGuides(){document.querySelectorAll(".guide,.live").forEach(e=>e.remove());}
+function update(evt){
+ clearGuides();
+ let px=evt.offsetX;
+ if(px<L||px>R)return;
+ let res=interp(invX(px));
+ let gx=X(res.x),gy=Y(res.y);
+ let v=E("line");v.setAttribute("x1",gx);v.setAttribute("x2",gx);v.setAttribute("y1",B);v.setAttribute("y2",gy);v.setAttribute("class","guide live");svg.appendChild(v);
+ let h=E("line");h.setAttribute("x1",L);h.setAttribute("x2",gx);h.setAttribute("y1",gy);h.setAttribute("y2",gy);h.setAttribute("class","guide live");svg.appendChild(h);
+ let c=E("circle");c.setAttribute("cx",gx);c.setAttribute("cy",gy);c.setAttribute("r",7);c.setAttribute("fill","orange");c.setAttribute("class","live");svg.appendChild(c);
+ document.getElementById("out").innerHTML=`Time: <b>${res.x.toFixed(1)} min</b> &nbsp; Temperature: <b>${res.y.toFixed(1)}°C</b>${res.est?" (estimated)":""}`;
+}
+function animate(evt){
+ clearGuides();
+ let px=evt.offsetX;if(px<L||px>R)return;
+ let res=interp(invX(px)); let gx=X(res.x), gy=Y(res.y);
+ let v=E("line");v.setAttribute("x1",gx);v.setAttribute("x2",gx);v.setAttribute("y1",B);v.setAttribute("y2",B);v.setAttribute("class","guide");svg.appendChild(v);
+ let h=E("line");h.setAttribute("x1",L);h.setAttribute("x2",L);h.setAttribute("y1",gy);h.setAttribute("y2",gy);h.setAttribute("class","guide");svg.appendChild(h);
+ let y=B; let iv=setInterval(()=>{
+   y-=2;
+   if(y<=gy){y=gy;clearInterval(iv);
+      let xx=L; let ih=setInterval(()=>{
+        xx+=2;
+        if(xx>=gx){xx=gx;clearInterval(ih);}
+        h.setAttribute("x2",xx);
+      },20);
+   }
+   v.setAttribute("y2",y);
+ },20);
+}
+draw();
+</script></body></html>

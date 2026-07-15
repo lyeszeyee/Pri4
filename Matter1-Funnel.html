@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air Occupies Space — Teacher-Controlled Simulation</title>
+<style>
+:root{--ink:#17324d;--blue:#2563eb;--orange:#f59e0b;--green:#16a34a;--panel:#fff;--bg:#eef6fb;--line:#cbd5e1}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}.wrap{max-width:1150px;margin:18px auto;padding:14px}h1{margin:0 0 4px;font-size:28px}.subtitle{margin:0 0 14px;color:#5a6f82}.grid{display:grid;grid-template-columns:minmax(580px,1.55fr) minmax(300px,.75fr);gap:16px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 18px rgba(20,50,80,.08)}.sim{padding:14px}.side{padding:14px;display:flex;flex-direction:column;gap:12px}svg{width:100%;height:auto;background:linear-gradient(#fbfdff,#edf7fb);border-radius:10px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:#dbe8f1;color:var(--ink)}button.primary{background:#1976d2;color:#fff}button.green{background:#16a34a;color:#fff}button.orange{background:#f59e0b;color:#fff}input[type=range]{width:100%}.box{padding:12px;border-radius:10px;background:#f7fafc;border-left:5px solid #1976d2;line-height:1.45}.answer{padding:12px;border-radius:10px;background:#d9fbe2;border-left:5px solid var(--green);font-weight:700}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.small{font-size:13px;color:#607286}.label{font-size:15px;font-weight:700;fill:#17324d}.air{fill:#2563eb}.juice{fill:#f59e0b}.stream{stroke:#f59e0b;stroke-width:14;stroke-linecap:round;stroke-dasharray:16 10;animation:flow .7s linear infinite}@keyframes flow{to{stroke-dashoffset:-26}}.escape{animation:escape 1.5s linear infinite}@keyframes escape{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(35px,-70px)}}.hidden{display:none}@media(max-width:850px){.grid{grid-template-columns:1fr}.wrap{padding:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Why Does the Juice Stop Flowing?</h1>
+<p class="subtitle">Teacher-controlled simulation: air occupies space and must escape before more juice can enter.</p>
+<div class="grid">
+<section class="card sim">
+<svg viewBox="0 0 760 590" aria-label="Bottle and funnel simulation">
+<defs><clipPath id="bottleClip"><path d="M285 235 L285 490 Q285 530 380 540 Q475 530 475 490 L475 235 Z"/></clipPath><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2563eb"/></marker></defs>
+<g id="cup" transform="translate(500 55) rotate(18)"><path d="M0 0h120v78q-60 26-120 0z" fill="#fff" stroke="#5f7182" stroke-width="4"/><path d="M4 55q56 20 112 0v22q-56 22-112 0z" class="juice"/></g>
+<g id="funnel"><ellipse cx="380" cy="145" rx="96" ry="27" fill="#fff" stroke="#5f7182" stroke-width="4"/><path d="M286 145q15 66 67 79l10 60h34l10-60q52-13 67-79" fill="#fff" stroke="#5f7182" stroke-width="4"/><ellipse cx="380" cy="151" rx="75" ry="16" class="juice" opacity=".85"/></g>
+<path id="topStream" d="M530 132Q475 145 438 156" class="stream"/>
+<path d="M333 225v25l-48 15v225q0 40 95 50 95-10 95-50V265l-48-15v-25z" fill="#fff" stroke="#5f7182" stroke-width="5"/><path d="M333 225h94" stroke="#5f7182" stroke-width="5"/>
+<path id="juiceArea" class="juice" d="" clip-path="url(#bottleClip)"/><path id="lowerStream" d="M380 285L380 420" class="stream"/>
+<g id="particles"></g>
+<path id="seal" d="M352 282Q380 270 408 282" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+<g id="escapeGroup" class="hidden"><path d="M405 280Q445 245 467 195" fill="none" stroke="#2563eb" stroke-width="5" stroke-dasharray="8 8" marker-end="url(#arrow)"/></g>
+<rect x="28" y="310" width="220" height="72" rx="9" fill="#fff" stroke="#a8b6c3"/><text x="45" y="338" class="label">Blue dots = air particles</text><text x="45" y="362" font-size="14" fill="#5d7184">Their number stays constant</text><path d="M248 348L300 345" stroke="#5d7184" stroke-width="2"/>
+<rect x="500" y="295" width="230" height="108" rx="9" fill="#fff7d6" stroke="#e5b84a"/><text id="message1" x="518" y="325" class="label">Juice is flowing in.</text><text id="message2" x="518" y="350" font-size="14" fill="#5d7184">Air is trapped and compressed.</text><text id="message3" x="518" y="375" font-size="14" fill="#5d7184">Eventually, juice stops.</text>
+</svg>
+<div class="controls"><button id="startBtn" class="primary">1. Start pouring</button><button id="stopBtn" class="orange">2. Show juice stopped</button><button id="liftBtn" class="green">3. Lift funnel</button><button id="resumeBtn" class="primary">4. Let juice flow again</button><button id="pauseBtn">Pause</button><button id="resetBtn">Reset</button></div>
+</section>
+<aside class="card side">
+<div class="box"><strong>Teacher controls</strong><div class="small">Move through the stages manually, or use automatic play.</div></div>
+<button id="autoBtn" class="green">▶ Play full sequence</button>
+<div><strong>Animation speed</strong><input id="speed" type="range" min="1" max="5" value="3"><div class="row small"><span>Slower</span><span style="text-align:right">Faster</span></div></div>
+<div id="stageText" class="box"><strong>Stage 1:</strong> Juice begins to flow into the bottle.</div>
+<div class="answer">Air occupies space in the bottle.</div><div class="answer">Lift the funnel slightly so that air can escape.</div><div class="answer">The juice takes up the space previously occupied by air.</div>
+</aside>
+</div>
+</div>
+<script>
+const particlesG=document.getElementById('particles'),juiceArea=document.getElementById('juiceArea'),lowerStream=document.getElementById('lowerStream'),funnel=document.getElementById('funnel'),seal=document.getElementById('seal'),escapeGroup=document.getElementById('escapeGroup'),stageText=document.getElementById('stageText'),speedInput=document.getElementById('speed');
+const TOTAL_AIR=72;let airCount=TOTAL_AIR,juiceTop=500,targetTop=430,mode='start',timer=null,autoTimers=[];
+function randomPoints(count,top,bottom){const pts=[],cols=9,rows=Math.ceil(count/cols);for(let i=0;i<count;i++){const c=i%cols,r=Math.floor(i/cols),x=305+c*17+(r%2)*5,y=top+12+r*((bottom-top-24)/Math.max(1,rows-1));pts.push([x,y])}return pts}
+function drawParticles(){particlesG.innerHTML='';const airTop=292,airBottom=juiceTop-8,pts=randomPoints(airCount,airTop,Math.max(airTop+25,airBottom));pts.forEach(([x,y],i)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','5.2');c.setAttribute('class','air');if(mode==='lifted'||mode==='resume'){c.classList.add('escape');c.style.animationDelay=(i%12)*.08+'s'}particlesG.appendChild(c)})}
+function drawJuice(){juiceArea.setAttribute('d',`M285 ${juiceTop} Q380 ${juiceTop-10} 475 ${juiceTop} L475 535 L285 535 Z`)}
+function setMessages(a,b,c){document.getElementById('message1').textContent=a;document.getElementById('message2').textContent=b;document.getElementById('message3').textContent=c}
+function clearMainTimer(){if(timer){clearInterval(timer);timer=null}}function clearAuto(){autoTimers.forEach(clearTimeout);autoTimers=[]}
+function startPouring(){clearMainTimer();mode='pouring';airCount=TOTAL_AIR;funnel.setAttribute('transform','translate(0 0)');seal.classList.remove('hidden');escapeGroup.classList.add('hidden');lowerStream.classList.remove('hidden');stageText.innerHTML='<strong>Stage 1:</strong> Juice flows in at first. The same air particles are squeezed into a smaller space.';setMessages('Juice is flowing in.','The air particles stay the same.','They are pushed closer together.');targetTop=430;timer=setInterval(()=>{if(juiceTop>targetTop){juiceTop-=2;drawJuice();drawParticles()}else{clearMainTimer();showStopped()}},110-Number(speedInput.value)*15)}
+function showStopped(){clearMainTimer();mode='stopped';airCount=TOTAL_AIR;juiceTop=430;lowerStream.classList.add('hidden');funnel.setAttribute('transform','translate(0 0)');seal.classList.remove('hidden');escapeGroup.classList.add('hidden');drawJuice();drawParticles();stageText.innerHTML='<strong>Stage 2:</strong> The juice stops. The upper part of the bottle is filled with the same air particles, leaving no space for more juice.';setMessages('The juice has stopped.','Air fills all the space above it.','No more juice can enter.')}
+function liftFunnel(){clearMainTimer();mode='lifted';funnel.setAttribute('transform','translate(0 -20)');seal.classList.add('hidden');escapeGroup.classList.remove('hidden');lowerStream.classList.add('hidden');stageText.innerHTML='<strong>Stage 3:</strong> The funnel is lifted. Air particles escape through the gap.';setMessages('The funnel is lifted.','Air particles escape.','Empty space is created.');let min=24;timer=setInterval(()=>{if(airCount>min){airCount-=2;drawParticles()}else clearMainTimer()},150-Number(speedInput.value)*18)}
+function resumeFlow(){clearMainTimer();mode='resume';funnel.setAttribute('transform','translate(0 -20)');seal.classList.add('hidden');escapeGroup.classList.remove('hidden');lowerStream.classList.remove('hidden');stageText.innerHTML='<strong>Stage 4:</strong> Juice flows into the space previously occupied by air.';setMessages('Juice flows in again.','Air continues to escape.','The liquid level rises.');targetTop=335;timer=setInterval(()=>{if(juiceTop>targetTop){juiceTop-=2;if(airCount>8&&juiceTop%4===0)airCount--;drawJuice();drawParticles()}else clearMainTimer()},110-Number(speedInput.value)*15)}
+function resetAll(){clearMainTimer();clearAuto();mode='start';airCount=TOTAL_AIR;juiceTop=500;funnel.setAttribute('transform','translate(0 0)');seal.classList.remove('hidden');escapeGroup.classList.add('hidden');lowerStream.classList.add('hidden');stageText.innerHTML='<strong>Ready:</strong> Begin with an empty bottle containing air.';setMessages('The bottle contains air.','Air occupies the bottle space.','Start pouring to observe.');drawJuice();drawParticles()}
+function playAuto(){resetAll();const k=6-Number(speedInput.value);autoTimers=[setTimeout(startPouring,400),setTimeout(showStopped,3500*k/3),setTimeout(liftFunnel,5500*k/3),setTimeout(resumeFlow,7800*k/3)]}
+document.getElementById('startBtn').onclick=startPouring;document.getElementById('stopBtn').onclick=showStopped;document.getElementById('liftBtn').onclick=liftFunnel;document.getElementById('resumeBtn').onclick=resumeFlow;document.getElementById('pauseBtn').onclick=clearMainTimer;document.getElementById('resetBtn').onclick=resetAll;document.getElementById('autoBtn').onclick=playAuto;resetAll();
+</script>
+</body>
+</html>
